@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kakaowy doradca</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div class="left">
+      <h1>Kakaowy doradca</h1>
+
+      <section class="card form">
+        <label for="cocoa">Zawartość kakao</label>
+        <input type="range" id="cocoa" min="30" max="100" value="70">
+
+        <label for="mode">Co chcesz zrobić?</label>
+        <select id="mode">
+          <option value="dobierz">Dobierz czekoladę</option>
+          <option value="przepis">Przepis</option>
+          <option value="polacz">Połącz smaki</option>
+          <option value="pytanie">Pytanie o czekoladę</option>
+        </select>
+        <textarea id="text" rows="4" maxlength="1000"></textarea>
+        <div class="row">
+          <button id="go">Zapytaj AI</button>
+          <button id="stop" class="secondary" hidden>Zatrzymaj</button>
+        </div>
+      </section>
+
+      <div id="out" aria-live="polite">Tu pojawi się odpowiedź.</div>
+
+      <section class="card history">
+        <div class="row between">
+          <h2>Historia</h2>
+          <button id="clear" class="secondary">Wyczyść</button>
+        </div>
+        <div id="history"></div>
+      </section>
+    </div>
+
+    <aside class="chocolate">
+      <div class="bar" id="bar"></div>
+      <div class="foil"></div>
+      <div class="wrapper">
+        <span class="brand">Kakaowy<br>doradca</span>
+        <span id="pct"></span>
+        <span>kakao</span>
+      </div>
+    </aside>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -8,8 +8,6 @@ const placeholders = {
 };
 
 let controller = null;
-
-// --- tabliczka i suwak ---
 $("bar").innerHTML = "<i></i>".repeat(16);
 
 function paint() {
@@ -26,7 +24,6 @@ function setPlaceholder() {
 $("mode").onchange = setPlaceholder;
 setPlaceholder();
 
-// --- historia (zapisywana w przeglądarce) ---
 function loadHistory() {
   try { return JSON.parse(localStorage.getItem("history")) || []; }
   catch { return []; }
@@ -53,7 +50,6 @@ function showHistory(items) {
 $("clear").onclick = () => saveHistory([]);
 showHistory(loadHistory());
 
-// --- rozmowa z AI ---
 $("go").onclick = async () => {
   const question = $("text").value.trim();
   if (!question) {

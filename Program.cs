@@ -11,7 +11,7 @@ builder.Services.AddHttpClient<OllamaService>(client =>
 
 var app = builder.Build();
 
-app.UseDefaultFiles();   // "/" otwiera wwwroot/index.html
+app.UseDefaultFiles();   
 app.UseStaticFiles();
 
 app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpContext context) =>
@@ -36,7 +36,7 @@ app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpCon
     }
     catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
     {
-        // Użytkownik kliknął "Zatrzymaj" albo zamknął stronę.
+    
     }
     catch (Exception ex)
     {
@@ -48,3 +48,4 @@ app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpCon
 });
 
 app.Run("http://localhost:5080");
+

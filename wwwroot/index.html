@@ -9,32 +9,45 @@
 <body>
   <main>
     <div class="left">
-      <h1>Kakaowy doradca</h1>
+      <header>
+        <h1>Kakaowy doradca</h1>
+        <span id="status" class="status" data-state="checking">Sprawdzam Ollamę…</span>
+      </header>
 
       <section class="card form">
         <label for="cocoa">Zawartość kakao</label>
         <input type="range" id="cocoa" min="30" max="100" value="70">
 
         <label for="mode">Co chcesz zrobić?</label>
-        <select id="mode">
-          <option value="dobierz">Dobierz czekoladę</option>
-          <option value="przepis">Przepis</option>
-          <option value="polacz">Połącz smaki</option>
-          <option value="pytanie">Pytanie o czekoladę</option>
-        </select>
+        <select id="mode"></select>
+
+        <label for="text">Twoje zapytanie</label>
         <textarea id="text" rows="4" maxlength="1000"></textarea>
+        <div class="meta">
+          <label class="check"><input type="checkbox" id="context"> Uwzględnij ostatnie odpowiedzi</label>
+          <span id="count">0/1000</span>
+        </div>
         <div class="row">
-          <button id="go">Zapytaj AI</button>
+          <button id="go" title="Ctrl + Enter">Zapytaj AI</button>
           <button id="stop" class="secondary" hidden>Zatrzymaj</button>
         </div>
       </section>
 
-      <div id="out" aria-live="polite">Tu pojawi się odpowiedź.</div>
+      <section class="answer">
+        <div id="out" aria-live="polite">Tu pojawi się odpowiedź.</div>
+        <div class="row">
+          <button id="copy" class="secondary" hidden>Kopiuj odpowiedź</button>
+        </div>
+      </section>
 
       <section class="card history">
         <div class="row between">
           <h2>Historia</h2>
-          <button id="clear" class="secondary">Wyczyść</button>
+          <div class="row">
+            <button id="favorites" class="secondary" aria-pressed="false">Ulubione</button>
+            <button id="export" class="secondary">Eksportuj</button>
+            <button id="clear" class="secondary">Wyczyść</button>
+          </div>
         </div>
         <div id="history"></div>
       </section>

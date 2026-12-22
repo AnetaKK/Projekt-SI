@@ -1,22 +1,63 @@
+using System.Threading.RateLimiting;
 using KakaowyDoradca.Models;
 using KakaowyDoradca.Services;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddHttpClient<OllamaService>(client =>
+builder.Services.Configure<OllamaOptions>(builder.Configuration.GetSection(OllamaOptions.SectionName));
+
+builder.Services.AddHttpClient<OllamaService>((provider, client) =>
 {
-    client.BaseAddress = new Uri("http://localhost:11434");
-    client.Timeout = TimeSpan.FromMinutes(5);
+    var settings = provider.GetRequiredService<IOptions<OllamaOptions>>().Value;
+    client.BaseAddress = new Uri(settings.BaseUrl);
+    client.Timeout = TimeSpan.FromMinutes(settings.TimeoutMinutes);
+});
+
+var requestsPerMinute = builder.Configuration.GetValue("App:RequestsPerMinute", 20);
+
+builder.Services.AddRateLimiter(limiter =>
+{
+    limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    limiter.AddPolicy("ask", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = requestsPerMinute,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+
+    limiter.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
+        await context.HttpContext.Response.WriteAsync("Za dużo zapytań. Poczekaj chwilę i spróbuj ponownie.", token);
+    };
 });
 
 var app = builder.Build();
 
-app.UseDefaultFiles();   // "/" otwiera wwwroot/index.html
+app.UseDefaultFiles();
 app.UseStaticFiles();
+app.UseRateLimiter();
+
+app.MapGet("/api/modes", () => ChatModes.All.Select(mode => new { mode.Id, mode.Label, mode.Placeholder }));
+
+app.MapGet("/api/health", async (OllamaService ollama, CancellationToken token) =>
+    Results.Ok(await ollama.GetStatusAsync(token)));
 
 app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpContext context) =>
 {
     context.Response.ContentType = "text/plain; charset=utf-8";
+
+    var mode = ChatModes.Find(request.Mode);
+    if (mode is null)
+    {
+        context.Response.StatusCode = 400;
+        await context.Response.WriteAsync("Nieznany tryb.");
+        return;
+    }
 
     if (string.IsNullOrWhiteSpace(request.Text) || request.Text.Length > 1000)
     {
@@ -27,8 +68,8 @@ app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpCon
 
     try
     {
-        var prompt = PromptBuilder.Build(request);
-        await foreach (var part in ollama.StreamAsync(prompt, context.RequestAborted))
+        var messages = PromptBuilder.Build(request, mode);
+        await foreach (var part in ollama.StreamAsync(messages, context.RequestAborted))
         {
             await context.Response.WriteAsync(part, context.RequestAborted);
             await context.Response.Body.FlushAsync(context.RequestAborted);
@@ -36,7 +77,6 @@ app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpCon
     }
     catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
     {
-        // Użytkownik kliknął "Zatrzymaj" albo zamknął stronę.
     }
     catch (Exception ex)
     {
@@ -45,6 +85,6 @@ app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpCon
         await context.Response.WriteAsync(
             "\nNie udało się uzyskać odpowiedzi. Sprawdź, czy Ollama działa, i zajrzyj do terminala.");
     }
-});
+}).RequireRateLimiting("ask");
 
-app.Run("http://localhost:5080");
+app.Run(builder.Configuration["App:Url"] ?? "http://localhost:5080");

@@ -1,21 +1,30 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using KakaowyDoradca.Models;
+using Microsoft.Extensions.Options;
 
 namespace KakaowyDoradca.Services;
 
-public class OllamaService(HttpClient http)
+public class OllamaService(HttpClient http, IOptions<OllamaOptions> options)
 {
-    private const string Model = "gemma3:4b"; 
+    private readonly OllamaOptions settings = options.Value;
+
     public async IAsyncEnumerable<string> StreamAsync(
-        string prompt, [EnumeratorCancellation] CancellationToken token)
+        IReadOnlyList<ChatMessage> messages, [EnumeratorCancellation] CancellationToken token)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/chat")
         {
             Content = JsonContent.Create(new
             {
-                model = Model,
-                messages = new[] { new { role = "user", content = prompt } },
-                stream = true
+                model = settings.Model,
+                messages = messages.Select(m => new { role = m.Role, content = m.Content }),
+                stream = true,
+                keep_alive = settings.KeepAlive,
+                options = new
+                {
+                    temperature = settings.Temperature,
+                    num_predict = settings.MaxTokens
+                }
             })
         };
 
@@ -35,6 +44,33 @@ public class OllamaService(HttpClient http)
 
             if (json.RootElement.TryGetProperty("message", out var message))
                 yield return message.GetProperty("content").GetString() ?? "";
+        }
+    }
+
+    public async Task<OllamaStatus> GetStatusAsync(CancellationToken token)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(3));
+
+        try
+        {
+            using var response = await http.GetAsync("/api/tags", timeout.Token);
+            if (!response.IsSuccessStatusCode)
+                return new OllamaStatus(false, false, settings.Model);
+
+            await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+            using var json = await JsonDocument.ParseAsync(stream, cancellationToken: timeout.Token);
+
+            var installed = json.RootElement.TryGetProperty("models", out var models)
+                && models.EnumerateArray().Any(model =>
+                    model.TryGetProperty("name", out var name)
+                    && (name.GetString() == settings.Model || name.GetString() == $"{settings.Model}:latest"));
+
+            return new OllamaStatus(true, installed, settings.Model);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
+        {
+            return new OllamaStatus(false, false, settings.Model);
         }
     }
 }

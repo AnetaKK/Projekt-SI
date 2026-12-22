@@ -5,6 +5,7 @@ const CONTEXT_TURNS = 3;
 const STATUS_INTERVAL = 30000;
 
 let controller = null;
+<<<<<<< HEAD
 let modes = [];
 let onlyFavorites = false;
 
@@ -32,6 +33,8 @@ function saveSettings() {
   });
 }
 
+=======
+>>>>>>> 1993522000291b8cbadaf4052e6091ea677f942c
 $("bar").innerHTML = "<i></i>".repeat(16);
 
 function paint() {
@@ -193,6 +196,10 @@ async function copyAnswer() {
 async function ask() {
   if (controller) return;
 
+<<<<<<< HEAD
+=======
+$("go").onclick = async () => {
+>>>>>>> 1993522000291b8cbadaf4052e6091ea677f942c
   const question = $("text").value.trim();
   if (!question) {
     $("out").textContent = "Najpierw coś wpisz.";

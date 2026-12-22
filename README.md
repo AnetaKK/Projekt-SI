@@ -39,6 +39,7 @@ dotnet run --no-launch-profile
 
 Zatrzymanie aplikacji: `Ctrl+C` w terminalu.
 
+<<<<<<< HEAD
 ## Funkcje
 
 - Sześć trybów: dobór czekolady, przepis, łączenie smaków, plan degustacji, zamienniki składników i pytanie ogólne.
@@ -71,10 +72,16 @@ Każdą wartość można nadpisać zmienną środowiskową, np. `Ollama__Model=l
 - `GET /api/health` - stan Ollamy i informacja, czy model jest pobrany.
 - `POST /api/ask` - pola `mode`, `text`, `cocoa` i opcjonalnie `history`; odpowiedź jest strumieniem tekstu.
 
+=======
+>>>>>>> 1993522000291b8cbadaf4052e6091ea677f942c
 ## Najczęstsze problemy
 
 - **"Nie udało się uzyskać odpowiedzi"** - Ollama nie działa albo brakuje modelu. Sprawdź `ollama list`, czy jest `gemma3:4b`.
 - **Pierwsza odpowiedź trwa długo** - Ollama ładuje model do pamięci, kolejne odpowiedzi są szybsze.
 - **Błąd o wersji .NET** - zainstaluj .NET 11 SDK (sprawdź wersję: `dotnet --version`).
+<<<<<<< HEAD
 - **Port 5080 zajęty** - zmień `App:Url` w `appsettings.json`.
 - **Błąd 429** - przekroczono limit zapytań, poczekaj minutę lub zwiększ `App:RequestsPerMinute`.
+=======
+- **Port 5080 zajęty** - zmień adres w ostatniej linii `Program.cs`.
+>>>>>>> 1993522000291b8cbadaf4052e6091ea677f942c

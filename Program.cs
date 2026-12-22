@@ -38,7 +38,11 @@ builder.Services.AddRateLimiter(limiter =>
 
 var app = builder.Build();
 
+<<<<<<< HEAD
 app.UseDefaultFiles();
+=======
+app.UseDefaultFiles();   
+>>>>>>> 1993522000291b8cbadaf4052e6091ea677f942c
 app.UseStaticFiles();
 app.UseRateLimiter();
 
@@ -77,6 +81,10 @@ app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpCon
     }
     catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
     {
+<<<<<<< HEAD
+=======
+    
+>>>>>>> 1993522000291b8cbadaf4052e6091ea677f942c
     }
     catch (Exception ex)
     {
@@ -87,4 +95,9 @@ app.MapPost("/api/ask", async (AskRequest request, OllamaService ollama, HttpCon
     }
 }).RequireRateLimiting("ask");
 
+<<<<<<< HEAD
 app.Run(builder.Configuration["App:Url"] ?? "http://localhost:5080");
+=======
+app.Run("http://localhost:5080");
+
+>>>>>>> 1993522000291b8cbadaf4052e6091ea677f942c
